@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   useEffect,
   useRef,
@@ -7,16 +7,76 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useAuth } from "../../../../context/authContext";
 import { useTheme } from "../../../../context/themeContext";
 import { useChatSession } from "../../hooks/useChatSession";
 import { useNsfwModeration } from "../../hooks/useNsfwModeration";
+import BrandLogo from "../../../../components/BrandLogo";
+import {
+  AvatarNeckHeadphonesBoy,
+  AvatarRoundGlassesGirl,
+  SparkleBurst,
+} from "../../../../components/CampusAvatars";
 import Dialog from "./Dialog";
 import ChatSidebar from "./ChatSidebar";
 import CallIcon from "./CallIcon";
 import FloatingChat from "./FloatingChat";
 import "./call.css";
+
+const REPORT_ISSUES = [
+  { id: "Inappropriate content", icon: "ban" },
+  { id: "Harassment or abusive behavior", icon: "harass" },
+  { id: "Spam or commercial activity", icon: "spam" },
+  { id: "Impersonation (fake identity)", icon: "fake" },
+  { id: "Other", icon: "other" },
+] as const;
+
+function IssueIcon({ kind }: { kind: (typeof REPORT_ISSUES)[number]["icon"] }) {
+  if (kind === "ban") {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m5.7 5.7 12.6 12.6" />
+      </svg>
+    );
+  }
+  if (kind === "harass") {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M19 8v5M19 16h.01" />
+      </svg>
+    );
+  }
+  if (kind === "spam") {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2 12s3-5 10-5 10 5 10 5" />
+        <circle cx="7.5" cy="14.5" r="2.5" />
+        <circle cx="16.5" cy="14.5" r="2.5" />
+        <path d="M10 14.5h4" />
+      </svg>
+    );
+  }
+  if (kind === "fake") {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+      <circle cx="6" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="18" cy="12" r="1" />
+    </svg>
+  );
+}
+
 function subscribeMobile(callback: () => void) {
   const query = matchMedia("(max-width: 767px)");
   query.addEventListener("change", callback);
@@ -83,16 +143,37 @@ export default function ChatDashboard() {
       bubble: false,
     }),
     [sheet, setSheet] = useState<"devices" | "safety" | "account" | null>(null),
-    [reason, setReason] = useState("Inappropriate content"),
+    [reason, setReason] = useState<string>(REPORT_ISSUES[0].id),
+    [reportDetails, setReportDetails] = useState(""),
     [playbackBlocked, setPlaybackBlocked] = useState(false),
     [fit, setFit] = useState(false),
-    [speakerError, setSpeakerError] = useState("");
+    [speakerError, setSpeakerError] = useState(""),
+    [callTick, setCallTick] = useState<{ version: number; seconds: number }>({
+      version: -1,
+      seconds: 0,
+    });
   const viewVersion = session.viewVersion;
   const mobile = useSyncExternalStore(
     subscribeMobile,
     mobileSnapshot,
     () => false,
   );
+  useEffect(() => {
+    if (session.connectionPhase !== "live") return;
+    const startedAt = Date.now();
+    const id = setInterval(() => {
+      setCallTick({
+        version: viewVersion,
+        seconds: Math.floor((Date.now() - startedAt) / 1000),
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [session.connectionPhase, viewVersion]);
+  const callSeconds =
+    session.connectionPhase === "live" && callTick.version === viewVersion
+      ? callTick.seconds
+      : 0;
+  const formattedTimer = `${String(Math.floor(callSeconds / 60)).padStart(2, "0")}:${String(callSeconds % 60).padStart(2, "0")}`;
   const drawer = overlay.version === viewVersion && overlay.open;
   const bubble =
     overlay.version === viewVersion && (overlay.bubble || overlay.open);
@@ -207,6 +288,10 @@ export default function ChatDashboard() {
     );
     exitMode();
   };
+  const openSafetySheet = () => {
+    setReportDetails("");
+    setSheet("safety");
+  };
   const conversation = (
     <ChatSidebar
       messages={session.messages}
@@ -233,42 +318,44 @@ export default function ChatDashboard() {
   if (loading || !user)
     return (
       <main className="call-app loading-screen" aria-busy="true">
-        <p>Opening campus…</p>
+        <div className="loading-pill">
+          <span className="loading-spinner" aria-hidden="true" />
+          <p>Opening campus…</p>
+        </div>
       </main>
     );
   return (
     <main className={`call-app chat-app ${expanded ? "focus-mode" : ""}`}>
       {!expanded && (
         <header className="campus-header">
-          <Link
+          <BrandLogo
             href="/"
-            className="campus-brand"
+            size="sm"
             onClick={(e) => {
               if (active) {
                 e.preventDefault();
                 setSheet("account");
               }
             }}
-          >
-            KMegle<span>.</span>
-          </Link>
-          <span className="brand-caption">Campus video chat</span>
+          />
+          <span className="brand-caption">IIIT Kottayam · Campus Chat</span>
           <nav aria-label="Call settings">
             <button
-              className="quiet-button"
+              className="quiet-button header-pill-btn"
               onClick={() => setSheet("devices")}
             >
               Devices
             </button>
             <button
-              className="quiet-button"
+              className="quiet-button header-icon-btn"
               onClick={toggleDarkMode}
               aria-label={`Use ${isDarkMode ? "light" : "dark"} theme`}
+              title={`Use ${isDarkMode ? "light" : "dark"} theme`}
             >
-              {isDarkMode ? "Light" : "Dark"}
+              <CallIcon name={isDarkMode ? "sun" : "moon"} />
             </button>
             <button
-              className="quiet-button"
+              className="quiet-button header-pill-btn"
               onClick={() => setSheet("account")}
             >
               Account
@@ -285,11 +372,15 @@ export default function ChatDashboard() {
           className={`video-column ${(expanded && drawer) || (mobile && bubble) ? "with-chat" : ""}`}
         >
           <header className="stage-heading">
-            <div>
+            <div className="stage-status-pill">
               <span
-                className={`state-dot ${session.connectionPhase === "live" ? "connected" : ""}`}
+                className={`state-dot ${session.connectionPhase === "live" ? "connected" : session.connectionPhase === "waiting" ? "searching" : ""}`}
               />
-              <strong>{active ? "Student" : "Camera check"}</strong>
+              {session.connectionPhase === "live" ? (
+                <strong className="timer-readout">{formattedTimer}</strong>
+              ) : (
+                <strong>{active ? "Student" : "Camera check"}</strong>
+              )}
               <span className="stage-state">
                 {session.connectionPhase === "live"
                   ? "Connected"
@@ -351,13 +442,22 @@ export default function ChatDashboard() {
               }}
             />
             {(!session.remoteStream || mode === "self") && (
-              <div className="stage-empty">
-                {!session.localStream ? (
-                  <>
-                    <div className="campus-monogram" aria-hidden="true">
-                      k.
+              <div
+                className={`stage-empty ${active && mode !== "self" ? "searching-stage" : ""}`}
+              >
+                {!active && !session.localStream ? (
+                  <div className="empty-card animate-liquid-enter">
+                    <div className="liquid-icon-halo" aria-hidden="true">
+                      <img
+                        src="/icons/app-mark.png"
+                        alt=""
+                        width={56}
+                        height={56}
+                      />
                     </div>
-                    <h2>Ready to meet someone?</h2>
+                    <h2 className="stage-outline-title">
+                      READY TO MEET SOMEONE?
+                    </h2>
                     <p>
                       Check your camera and microphone first.
                       <br />
@@ -369,11 +469,11 @@ export default function ChatDashboard() {
                       disabled={session.isConnecting || session.cameraPending}
                       onClick={() => void session.prepareCamera()}
                     >
-                      Check camera & microphone
+                      Check camera &amp; microphone
                     </button>
-                  </>
+                  </div>
                 ) : !active ? (
-                  <div className="preview-caption">
+                  <div className="preview-caption animate-liquid-enter">
                     <h2>Looking good. Sound ready?</h2>
                     <p>
                       Your preview is local. Find a student when you’re ready.
@@ -381,19 +481,89 @@ export default function ChatDashboard() {
                     <Meter stream={session.localStream} />
                   </div>
                 ) : (
-                  <>
-                    <span className="campus-monogram" aria-hidden="true">
-                      ↗
-                    </span>
-                    <h2>
+                  <div className="finding-match-card animate-liquid-enter">
+                    <div className="match-orbit" aria-hidden="true">
+                      <div className="match-avatar left-avatar">
+                        <SparkleBurst
+                          color="#312E81"
+                          className="match-sparkle left-sparkle"
+                        />
+                        <AvatarNeckHeadphonesBoy className="match-avatar-svg" />
+                      </div>
+
+                      <svg
+                        className="match-arc"
+                        viewBox="0 0 200 60"
+                        fill="none"
+                      >
+                        <path
+                          d="M 10 38 Q 100 10 190 38"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeDasharray="6 6"
+                          className="animate-dash-flow"
+                        />
+                      </svg>
+
+                      <div className="match-center-hub">
+                        <span className="match-ripple" />
+                        <span className="match-ripple delay" />
+                        <div className="match-blob animate-liquid-morph">
+                          <img
+                            src="/icons/app-mark.png"
+                            alt=""
+                            width={42}
+                            height={42}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="match-avatar right-avatar">
+                        <SparkleBurst
+                          color="#DB2777"
+                          className="match-sparkle right-sparkle"
+                        />
+                        <AvatarRoundGlassesGirl
+                          variant="pink"
+                          className="match-avatar-svg"
+                        />
+                      </div>
+                    </div>
+
+                    <h2 className="stage-outline-title">
                       {session.connectionPhase === "waiting"
-                        ? "Finding your next hello…"
+                        ? "FINDING YOUR NEXT STRANGER."
                         : session.connectionPhase === "ended"
-                          ? "Ready for another hello?"
-                          : "Bringing you together…"}
+                          ? "READY FOR ANOTHER HELLO?"
+                          : "BRINGING YOU TOGETHER."}
                     </h2>
-                    <p>You can cancel any time with End.</p>
-                  </>
+                    <p>
+                      {session.connectionPhase === "ended"
+                        ? "Tap Find a student to meet someone new from campus."
+                        : "Looking for someone from IIIT Kottayam..."}
+                    </p>
+
+                    {session.connectionPhase !== "ended" && (
+                      <div className="searching-actions">
+                        <div className="searching-pill" role="status">
+                          <span
+                            className="searching-spinner"
+                            aria-hidden="true"
+                          />
+                          {session.connectionPhase === "waiting"
+                            ? "Searching..."
+                            : "Connecting..."}
+                        </div>
+                        <button
+                          type="button"
+                          className="cancel-pill-btn"
+                          onClick={end}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )}
@@ -417,6 +587,14 @@ export default function ChatDashboard() {
               {!session.videoEnabled && (
                 <div className="camera-off">Camera off</div>
               )}
+              {session.localStream && mode !== "self" && active && (
+                <div className="pip-signal" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              )}
               <div className="preview-label">
                 <span>You · {session.audioEnabled ? "Mic on" : "Muted"}</span>
                 <button
@@ -432,7 +610,7 @@ export default function ChatDashboard() {
                     setDrawer(mode !== "self");
                   }}
                 >
-                  ↗
+                  ⇄
                 </button>
               </div>
             </div>
@@ -608,7 +786,7 @@ export default function ChatDashboard() {
                 !session.signalingReady ||
                 session.safetyPending
               }
-              onClick={() => setSheet("safety")}
+              onClick={openSafetySheet}
             >
               <CallIcon name="safety" />
               <span className="control-label">Safety</span>
@@ -641,7 +819,12 @@ export default function ChatDashboard() {
         )}
       </section>
       {sheet === "devices" && (
-        <Dialog title="Your devices" onClose={() => setSheet(null)}>
+        <Dialog
+          title="Your devices"
+          subtitle="Check camera, mic, and speaker levels."
+          icon={<CallIcon name="settings" />}
+          onClose={() => setSheet(null)}
+        >
           <p className="dialog-copy">
             Your camera check is local until you find a student. Changing
             devices during a call updates what you share.
@@ -722,7 +905,9 @@ export default function ChatDashboard() {
               </label>
             )}
           <Meter stream={session.localStream} />
-          <p role="status">{speakerError || session.status}</p>
+          <p role="status" className="dialog-status-line">
+            {speakerError || session.status}
+          </p>
           <div className="dialog-actions">
             {session.diagnosticsEnabled && session.roomId && (
               <button
@@ -739,45 +924,100 @@ export default function ChatDashboard() {
         </Dialog>
       )}
       {sheet === "safety" && (
-        <Dialog title="You’re in control." onClose={() => setSheet(null)}>
-          <p className="dialog-copy">
-            Report sends a concern for review and ends this call. Block prevents
-            future matches with this account. Neither action automatically
-            suspends a student.
-          </p>
-          <label className="device-field">
-            Reason for report
-            <select value={reason} onChange={(e) => setReason(e.target.value)}>
-              {[
-                "Inappropriate content",
-                "Harassment or hate",
-                "Personal information shared",
-                "Spam or other concern",
-              ].map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </label>
-          <div className="safety-options">
+        <Dialog
+          title="Report User"
+          subtitle="Help keep KMegle safe and friendly."
+          icon={<CallIcon name="flag" />}
+          tone="danger"
+          onClose={() => setSheet(null)}
+        >
+          <p className="report-section-label">What&apos;s the issue?</p>
+          <div
+            className="report-radio-list"
+            role="radiogroup"
+            aria-label="What's the issue?"
+          >
+            {REPORT_ISSUES.map((item) => {
+              const selected = reason === item.id;
+              return (
+                <label
+                  key={item.id}
+                  className={`report-radio-pill ${selected ? "selected" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="report-reason"
+                    value={item.id}
+                    checked={selected}
+                    onChange={() => setReason(item.id)}
+                    className="sr-only"
+                  />
+                  <span className="report-option-icon">
+                    <IssueIcon kind={item.icon} />
+                  </span>
+                  <span className="report-option-text">{item.id}</span>
+                  <span
+                    className={`report-radio-dot ${selected ? "checked" : ""}`}
+                    aria-hidden="true"
+                  />
+                </label>
+              );
+            })}
+          </div>
+
+          <div className="report-notes-box">
+            <label htmlFor="report-description" className="sr-only">
+              Add a short description (optional)
+            </label>
+            <textarea
+              id="report-description"
+              rows={2}
+              maxLength={200}
+              placeholder="Add a short description (optional)"
+              value={reportDetails}
+              onChange={(e) => setReportDetails(e.target.value)}
+            />
+            <span className="report-char-count" aria-live="polite">
+              {reportDetails.length}/200
+            </span>
+          </div>
+
+          <div className="report-primary-actions">
             <button
-              className="primary-button"
-              onClick={() => {
-                setSheet(null);
-                session.reportUser(reason);
-              }}
+              type="button"
+              className="control-button report-cancel-btn"
+              onClick={() => setSheet(null)}
             >
-              Report & end call
+              Cancel
             </button>
             <button
-              className="control-button"
+              type="button"
+              className="primary-button report-submit-btn"
+              onClick={() => {
+                const payload = reportDetails.trim()
+                  ? `${reason} — ${reportDetails.trim()}`
+                  : reason;
+                setSheet(null);
+                session.reportUser(payload);
+              }}
+            >
+              Report &amp; end call
+            </button>
+          </div>
+
+          <div className="report-secondary-actions">
+            <button
+              type="button"
+              className="quiet-button"
               onClick={() => {
                 setSheet(null);
                 session.block();
               }}
             >
-              Block student & end
+              Block student &amp; end
             </button>
             <button
+              type="button"
               className="quiet-button"
               onClick={() => {
                 setSheet(null);
@@ -790,7 +1030,12 @@ export default function ChatDashboard() {
         </Dialog>
       )}
       {sheet === "account" && (
-        <Dialog title="Account settings" onClose={() => setSheet(null)}>
+        <Dialog
+          title="Account settings"
+          subtitle="Manage your profile, blocked list, and theme."
+          icon={<CallIcon name="safety" />}
+          onClose={() => setSheet(null)}
+        >
           <p className="dialog-copy">
             Opening account settings turns off your devices and leaves any
             current call.

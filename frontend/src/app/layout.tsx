@@ -1,10 +1,21 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { AuthProvider } from "../context/authContext";
 import { ThemeProvider } from "../context/themeContext";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Montserrat } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["800", "900"],
+  variable: "--font-display-outline",
+});
+
 export const viewport = {
   width: "device-width",
   initialScale: 1,
@@ -13,34 +24,42 @@ export const viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kmegle.aadinadhan.me"),
-  title: "KMegle | A little more campus.",
+  title: "KMegle | Talk to your campus.",
   description:
-    "Meet fellow adult IIIT Kottayam students through video and text. Verified Google sign-in required.",
+    "Meet random people from IIIT Kottayam. One conversation at a time. Verified Google sign-in required.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "KMegle",
-    title: "KMegle | A little more campus.",
+    title: "KMegle | Talk to your campus.",
     description:
-      "A familiar place. A fresh hello. Video and text for adult IIIT Kottayam students.",
+      "Meet random people from IIIT Kottayam. One conversation at a time.",
   },
   twitter: { card: "summary_large_image" },
   icons: {
     icon: [
+      { url: "/icons/app-mark.png", type: "image/png" },
       { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-32.png", sizes: "32x32" },
-      { url: "/icons/icon-192.png", sizes: "192x192" },
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${plusJakarta.variable} ${montserrat.variable}`}
+    >
       <head>
         <script
           id="theme-init"
@@ -49,7 +68,7 @@ export default function RootLayout({
               "try{var t=localStorage.getItem('kmegle_theme');document.documentElement.classList.toggle('dark',t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches));}catch(e){}",
           }}
         />
-        <meta name="theme-color" content="#0a0a0f" />
+        <meta name="theme-color" content="#FAF8F6" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -71,7 +90,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={inter.className}>
+      <body className={plusJakarta.className}>
         <AuthProvider>
           <ThemeProvider>{children}</ThemeProvider>
         </AuthProvider>

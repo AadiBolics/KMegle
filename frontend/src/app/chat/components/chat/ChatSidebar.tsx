@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ChatMessage } from "../../types/chat";
+import CallIcon from "./CallIcon";
 export default function ChatSidebar({
   messages,
   chatInput,
@@ -50,11 +51,11 @@ export default function ChatSidebar({
     <aside className="call-chat" aria-label="Conversation">
       <header>
         <div>
-          <h2>Text chat</h2>
+          <h2>Chat</h2>
           <p>
             {ready
-              ? "Text goes directly to this student."
-              : "Text opens when your channel connects."}
+              ? "Live direct campus chat"
+              : "Opens when your match connects"}
           </p>
         </div>
         <div className="chat-heading-actions">
@@ -70,7 +71,7 @@ export default function ChatSidebar({
           )}
           {onClose && (
             <button
-              className="quiet-button"
+              className="quiet-button chat-close-btn"
               onClick={onClose}
               aria-label={onRemove ? "Minimize chat" : "Close chat"}
             >
@@ -100,17 +101,20 @@ export default function ChatSidebar({
       >
         {!messages.length && (
           <div className="chat-empty">
-            <span aria-hidden="true">↗</span>
-            <h3>A small hello goes a long way.</h3>
+            <span className="chat-empty-badge" aria-hidden="true">
+              <CallIcon name="chat" />
+            </span>
+            <h3>Say hello to campus.</h3>
             <p>
-              Ask about their day, their course, or the best snack on campus.
+              Ask about their hostel, their favorite chai spot, or what
+              they&apos;re building.
             </p>
           </div>
         )}
         {messages.map((m, i) => (
-          <div className={`message ${m.sender}`} key={m.id || i}>
+          <div className={`message ${m.sender} animate-message-pop`} key={m.id || i}>
             {m.sender !== "system" && (
-              <span>{m.sender === "me" ? "You" : "Student"}</span>
+              <span>{m.sender === "me" ? "You ✓✓" : "Student"}</span>
             )}
             <p>{m.text}</p>
           </div>
@@ -128,20 +132,18 @@ export default function ChatSidebar({
         <input
           id="chat-message"
           maxLength={1000}
-          placeholder={
-            ready ? "Write a message…" : "Waiting for text connection…"
-          }
+          placeholder={ready ? "Type a message…" : "Waiting for connection…"}
           value={chatInput}
           onChange={(e) => setChatInput(e.target.value)}
           disabled={!ready}
         />
         <button
-          className="primary-button"
+          className="primary-button composer-send-btn"
           type="submit"
           disabled={!ready || !chatInput.trim()}
           aria-label="Send message"
         >
-          ↑
+          <CallIcon name="send" />
         </button>
       </form>
       <p className="chat-footnote">Be kind. Keep personal details private.</p>

@@ -1,8 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#211B14"/>
-  <text x="15" y="43" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="36" fill="#F7F2EA">k</text>
-  <circle cx="37.5" cy="37.5" r="4.6" fill="#C24A17"/>
-  <rect x="44" y="44" width="4" height="8" rx="2" fill="#C24A17"/>
-  <rect x="50" y="40" width="4" height="12" rx="2" fill="#C24A17"/>
-  <rect x="56" y="36" width="4" height="16" rx="2" fill="#C24A17"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <clipPath id="leftCap">
+      <rect x="6" y="14" width="32" height="42" rx="16" />
+    </clipPath>
+    <clipPath id="rightCap">
+      <rect x="24" y="8" width="34" height="44" rx="17" />
+    </clipPath>
+  </defs>
+  <rect x="6" y="14" width="32" height="42" rx="16" fill="#B197FC" />
+  <rect x="24" y="8" width="34" height="44" rx="17" fill="#18181B" />
+  <g clip-path="url(#leftCap)">
+    <rect x="24" y="8" width="34" height="44" rx="17" fill="#FFFFFF" />
+  </g>
+  <circle cx="23.5" cy="34.5" r="3" fill="#FFFFFF" />
+  <circle cx="33.5" cy="30" r="2.8" fill="#18181B" />
+  <path d="M31.5 39.5c1.5 3.6 5.2 4.6 8.2 2.4l-7.2-3.4z" fill="#18181B" />
 </svg>

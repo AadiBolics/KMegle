@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "../context/authContext";
@@ -181,14 +181,21 @@ function Agreement({ children }: { children: ReactNode }) {
   if (!loading && user && acceptedFor === user.uid) return children;
   return (
     <main className="call-app consent-page">
-      <section className="account-card">
+      <section className="account-card consent-card">
         <Link href="/" className="campus-brand">
-          KMegle.
+          <img
+            src="/icons/app-mark.png"
+            alt=""
+            className="brand-mark-img"
+            width={34}
+            height={34}
+          />
+          <span>KMegle</span>
         </Link>
-        <h1>Before your first hello.</h1>
+        <h1 className="consent-headline">BEFORE YOUR FIRST HELLO.</h1>
         <p>
-          Adult-only video chat for the campus community. Sign in with the
-          verified Google account you want to use.
+          Adult-only video chat for the IIIT Kottayam campus community. Sign in
+          with the verified Google account you want to use.
         </p>
         <p>
           Your camera check stays on your device until matching. Other students
@@ -201,7 +208,7 @@ function Agreement({ children }: { children: ReactNode }) {
           </Link>
         </p>
         {user && (
-          <p>
+          <p className="signed-in-pill">
             Signed in as <strong>{user.email || "your Google account"}</strong>
           </p>
         )}
@@ -229,10 +236,16 @@ function Agreement({ children }: { children: ReactNode }) {
             )}
           </div>
         )}
-        {accountError && <p role="alert">{accountError}</p>}
+        {accountError && (
+          <p role="alert" className="account-notice">
+            {accountError}
+          </p>
+        )}
         {error && (
           <>
-            <p role="alert">{error.message}</p>
+            <p role="alert" className="account-notice">
+              {error.message}
+            </p>
             {error.retryable && (
               <button
                 className="control-button"

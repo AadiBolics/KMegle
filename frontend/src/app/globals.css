@@ -1,26 +1,328 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --km-canvas: #faf8f6;
+  --km-surface: #ffffff;
+  --km-surface-soft: #f3efeb;
+  --km-ink: #18181b;
+  --km-muted: #52525b;
+  --km-border: #e6e1dc;
+  --km-border-strong: #18181b;
+  --km-lavender: #b197fc;
+  --km-lavender-soft: #ede7fe;
+  --km-violet: #7c3aed;
+  --km-violet-bright: #8b5cf6;
+  --km-pink-soft: #fce7f3;
+  --km-peach-soft: #fef3c7;
+}
+
+html.dark {
+  --km-canvas: #0d0c14;
+  --km-surface: #161522;
+  --km-surface-soft: #211f30;
+  --km-ink: #faf8f6;
+  --km-muted: #a1a0b5;
+  --km-border: rgba(255, 255, 255, 0.12);
+  --km-border-strong: rgba(255, 255, 255, 0.28);
+  --km-lavender: #c4b5fd;
+  --km-lavender-soft: rgba(139, 92, 246, 0.2);
+  --km-violet: #8b5cf6;
+  --km-violet-bright: #a78bfa;
+  --km-pink-soft: rgba(244, 114, 182, 0.16);
+  --km-peach-soft: rgba(251, 191, 36, 0.14);
+}
+
 html,
 body {
-  background-color: #f8fafc;
+  background-color: var(--km-canvas);
+  color: var(--km-ink);
+  font-family: var(--font-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  transition:
+    background-color 0.45s var(--ease-liquid),
+    color 0.35s var(--ease-liquid);
+  -webkit-font-smoothing: antialiased;
 }
-html.dark,
-html.dark body {
-  background-color: #0a0a0f;
-}
+
 .font-display {
-  font-family: inherit;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-family: var(--font-display-outline), "Montserrat", var(--font-sans), sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.025em;
 }
-.dark .text-\[\#4F46E5\] {
-  color: #a5b4fc;
+
+/* Iconic KMegle outlined display headline from reference screens */
+.display-outline {
+  font-family: var(--font-display-outline), "Montserrat", sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  color: #ffffff;
+  -webkit-text-stroke: 2.3px #18181b;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgba(24, 24, 27, 0.06);
 }
+
+html.dark .display-outline {
+  color: #161522;
+  -webkit-text-stroke: 2.2px #f5f3ff;
+  text-shadow: 0 4px 24px rgba(139, 92, 246, 0.22);
+}
+
+@media (max-width: 640px) {
+  .display-outline {
+    -webkit-text-stroke: 1.8px #18181b;
+  }
+  html.dark .display-outline {
+    -webkit-text-stroke: 1.7px #f5f3ff;
+  }
+}
+
+/* Warm cream editorial canvas with subtle liquid pastel ambient glow */
 .entry-page {
+  background-color: var(--km-canvas);
   background-image:
-    radial-gradient(ellipse at 15% 10%, #6366f11f, transparent 55%),
-    radial-gradient(ellipse at 85% 90%, #a855f714, transparent 55%);
+    radial-gradient(ellipse 60% 45% at 15% 15%, rgba(177, 151, 252, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 20%, rgba(251, 207, 232, 0.18), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 80% 88%, rgba(253, 230, 138, 0.16), transparent 65%);
 }
+
+html.dark .entry-page {
+  background-image:
+    radial-gradient(ellipse 60% 45% at 15% 15%, rgba(139, 92, 246, 0.18), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 20%, rgba(236, 72, 153, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 80% 88%, rgba(124, 58, 237, 0.12), transparent 65%);
+}
+
+/* Frosted Liquid-Glass Surfaces */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(244, 240, 255, 0.52) 100%
+  );
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 20px 50px rgba(24, 24, 27, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html.dark .glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 26, 44, 0.76) 0%,
+    rgba(19, 18, 30, 0.62) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 8px 24px rgba(15, 15, 25, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+html.dark .glass-pill {
+  background: rgba(22, 21, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Smooth Liquidy Micro-Interactions */
+.liquid-btn {
+  transition:
+    transform 0.38s var(--ease-spring),
+    box-shadow 0.35s var(--ease-liquid),
+    background-color 0.28s var(--ease-liquid),
+    border-color 0.28s var(--ease-liquid),
+    filter 0.28s var(--ease-liquid);
+}
+
+.liquid-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.015);
+}
+
+.liquid-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 0.12s;
+}
+
+.liquid-icon-btn {
+  transition:
+    transform 0.38s var(--ease-spring),
+    background-color 0.25s var(--ease-liquid),
+    box-shadow 0.3s var(--ease-liquid);
+}
+
+.liquid-icon-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.liquid-icon-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  transition-duration: 0.1s;
+}
+
+/* Keyframes for fluid organic motion */
+@keyframes liquidFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(4px, -10px, 0) rotate(1.2deg);
+  }
+  66% {
+    transform: translate3d(-4px, -5px, 0) rotate(-1.2deg);
+  }
+}
+
+@keyframes liquidFloatAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  40% {
+    transform: translate3d(-5px, -11px, 0) rotate(-1.4deg);
+  }
+  75% {
+    transform: translate3d(3px, -4px, 0) rotate(1deg);
+  }
+}
+
+@keyframes liquidMorph {
+  0%,
+  100% {
+    border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    border-radius: 44% 56% 48% 52% / 58% 42% 56% 44%;
+    transform: scale(1.04) rotate(6deg);
+  }
+  50% {
+    border-radius: 52% 48% 60% 40% / 44% 58% 42% 56%;
+    transform: scale(0.98) rotate(12deg);
+  }
+  75% {
+    border-radius: 60% 40% 44% 56% / 52% 46% 54% 48%;
+    transform: scale(1.03) rotate(6deg);
+  }
+}
+
+@keyframes liquidRipple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes liquidEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes modalLiquidIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.92);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes messagePop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.animate-liquid-float {
+  animation: liquidFloat 6.2s var(--ease-liquid) infinite;
+}
+
+.animate-liquid-float-alt {
+  animation: liquidFloatAlt 7s var(--ease-liquid) infinite;
+}
+
+.animate-liquid-morph {
+  animation: liquidMorph 7s ease-in-out infinite;
+}
+
+.animate-liquid-ripple {
+  animation: liquidRipple 2.4s var(--ease-liquid) infinite;
+}
+
+.animate-liquid-enter {
+  animation: liquidEnter 0.65s var(--ease-liquid) both;
+}
+
+.animate-liquid-enter-delay-1 {
+  animation: liquidEnter 0.65s var(--ease-liquid) 0.08s both;
+}
+
+.animate-liquid-enter-delay-2 {
+  animation: liquidEnter 0.65s var(--ease-liquid) 0.16s both;
+}
+
+.animate-liquid-enter-delay-3 {
+  animation: liquidEnter 0.65s var(--ease-liquid) 0.24s both;
+}
+
+.animate-modal-liquid {
+  animation: modalLiquidIn 0.36s var(--ease-spring) both;
+}
+
+.animate-message-pop {
+  animation: messagePop 0.32s var(--ease-spring) both;
+}
+
+.animate-dash-flow {
+  animation: dashFlow 1.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -32,11 +334,17 @@ html.dark body {
   .fade-up,
   .fade-up-delay,
   .fade-up-delay-2,
-  .fade-up-delay-3 {
+  .fade-up-delay-3,
+  .animate-liquid-enter,
+  .animate-liquid-enter-delay-1,
+  .animate-liquid-enter-delay-2,
+  .animate-liquid-enter-delay-3 {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
   }
 }
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

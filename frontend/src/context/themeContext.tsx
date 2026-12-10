@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   createContext,
   useContext,
@@ -37,7 +37,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("dark", isDarkMode);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", isDarkMode ? "#0a0a0f" : "#f8fafc");
+      ?.setAttribute("content", isDarkMode ? "#0D0C14" : "#FAF8F6");
   }, [isDarkMode]);
   const toggleDarkMode = () => {
     try {

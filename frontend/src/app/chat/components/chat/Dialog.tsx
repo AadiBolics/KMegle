@@ -1,11 +1,17 @@
-﻿"use client";
+"use client";
 import { ReactNode, useEffect, useRef } from "react";
 export default function Dialog({
   title,
+  subtitle,
+  icon,
+  tone = "default",
   children,
   onClose,
 }: {
   title: string;
+  subtitle?: string;
+  icon?: ReactNode;
+  tone?: "default" | "danger";
   children: ReactNode;
   onClose: () => void;
 }) {
@@ -22,7 +28,7 @@ export default function Dialog({
   return (
     <dialog
       ref={ref}
-      className="call-dialog"
+      className={`call-dialog liquid-dialog ${tone === "danger" ? "report-dialog" : ""}`}
       aria-labelledby="dialog-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -41,9 +47,22 @@ export default function Dialog({
       }}
     >
       <div className="dialog-heading">
-        <h2 id="dialog-title">{title}</h2>
+        <div className="dialog-title-group">
+          {icon && (
+            <span
+              className={`dialog-icon-badge ${tone === "danger" ? "danger-badge" : ""}`}
+              aria-hidden="true"
+            >
+              {icon}
+            </span>
+          )}
+          <div>
+            <h2 id="dialog-title">{title}</h2>
+            {subtitle && <p className="dialog-subtitle">{subtitle}</p>}
+          </div>
+        </div>
         <button
-          className="quiet-button"
+          className="quiet-button dialog-close-btn"
           aria-label="Close dialog"
           onClick={onClose}
         >
